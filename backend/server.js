@@ -1,5 +1,8 @@
 console.log('[al-quds] boot', { node: process.version, port: process.env.PORT || 4000, env: process.env.NODE_ENV || 'development' });
 
+process.on('uncaughtException', (err) => console.error('[al-quds] uncaughtException', err));
+process.on('unhandledRejection', (err) => console.error('[al-quds] unhandledRejection', err));
+
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -1689,7 +1692,7 @@ async function start() {
   });
 
   await new Promise((resolve, reject) => {
-    server.listen({ port: PORT, host: '0.0.0.0' }, () => {
+    server.listen(PORT, '0.0.0.0', () => {
       const addr = server.address();
       console.log('');
       console.log('  Al-Quds backend listening on', JSON.stringify(addr));

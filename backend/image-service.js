@@ -2,11 +2,17 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-let sharp;
-try {
-  sharp = require('sharp');
-} catch (_) {
-  sharp = null;
+let sharp = null;
+let sharpLoaded = false;
+function getSharp() {
+  if (sharpLoaded) return sharp;
+  sharpLoaded = true;
+  try {
+    sharp = require('sharp');
+  } catch (_) {
+    sharp = null;
+  }
+  return sharp;
 }
 
 function ensureDir(dir) {
@@ -24,7 +30,7 @@ function createImageResizeMiddleware(uploadsRoot, cacheDir) {
   ensureDir(cacheDir);
 
   return async function imageResizeMiddleware(req, res, next) {
-    if (!sharp) return next();
+    if (!getSharp()) return next();
 
     const width = parseInt(req.query.w, 10);
     const quality = Math.min(90, Math.max(40, parseInt(req.query.q, 10) || 75));
@@ -43,7 +49,7 @@ function createImageResizeMiddleware(uploadsRoot, cacheDir) {
       const cachePath = path.join(cacheDir, cacheKey);
 
       if (!fs.existsSync(cachePath)) {
-        await sharp(filePath)
+        await getSharp()(filePath)
           .rotate()
           .resize(width, null, { withoutEnlargement: true, fit: 'inside' })
           .webp({ quality, effort: 4 })
@@ -63,13 +69,14 @@ function createImageResizeMiddleware(uploadsRoot, cacheDir) {
 
 /** Compress source file in place (max width, strip metadata). */
 async function optimizeImageFile(filePath, maxWidth = 1400) {
-  if (!sharp || !filePath || !fs.existsSync(filePath)) return false;
+  const sharpLib = getSharp();
+  if (!sharpLib || !filePath || !fs.existsSync(filePath)) return false;
   const ext = path.extname(filePath).toLowerCase();
   if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) return false;
 
   try {
     const tmp = filePath + '.opt.tmp';
-    const pipeline = sharp(filePath).rotate().resize(maxWidth, null, {
+    const pipeline = sharpLib(filePath).rotate().resize(maxWidth, null, {
       withoutEnlargement: true,
       fit: 'inside',
     });
@@ -94,7 +101,7 @@ async function optimizeImageFile(filePath, maxWidth = 1400) {
 }
 
 async function optimizeUploadsDir(dir) {
-  if (!sharp || !fs.existsSync(dir)) return { ok: 0, skip: 0 };
+  if (!getSharp() || !fs.existsSync(dir)) return { ok: 0, skip: 0 };
   let ok = 0;
   let skip = 0;
   const walk = (folder) => {
@@ -116,5 +123,5 @@ module.exports = {
   createImageResizeMiddleware,
   optimizeImageFile,
   optimizeUploadsDir,
-  hasSharp: () => !!sharp,
+  hasSharp: () => !!getSharp(),
 };
