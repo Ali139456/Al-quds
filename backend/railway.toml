@@ -2,7 +2,7 @@
 builder = "NIXPACKS"
 
 [deploy]
-startCommand = "node server.js"
+startCommand = "node health-only.js"
 restartPolicyType = "on_failure"
 healthcheckPath = "/health"
 healthcheckTimeout = 300
