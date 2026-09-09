@@ -1687,7 +1687,7 @@ async function start() {
   });
 
   await new Promise((resolve, reject) => {
-    server.listen({ port: PORT, host: '::', ipv6Only: false }, () => {
+    server.listen({ port: PORT, host: '0.0.0.0' }, () => {
       const addr = server.address();
       console.log('');
       console.log('  Al-Quds backend listening on', JSON.stringify(addr));
