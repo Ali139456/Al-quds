@@ -1,3 +1,5 @@
+console.log('[al-quds] boot', { node: process.version, port: process.env.PORT || 4000, env: process.env.NODE_ENV || 'development' });
+
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -1707,45 +1709,44 @@ async function start() {
     getParams = api.getParams;
     allParams = api.allParams;
     save = api.save;
+
+    const { registerV2Routes } = require('./api-v2');
+    registerV2Routes(app, { run, all, get, allParams, getParams }, uploadPayment);
+
+    const { createPushService } = require('./push-service');
+    pushService = createPushService({ run, all, getParams, allParams });
+
+    const { createNotificationCampaigns } = require('./notification-campaigns');
+    const notificationCampaigns = createNotificationCampaigns({ run, all, getParams, pushService });
+    notificationCampaigns.registerRoutes(app);
+    notificationCampaigns.startScheduler();
+
+    const { createInventoryService } = require('./inventory');
+    inventoryService = createInventoryService({ run, all, get, getParams, allParams });
+    inventoryService.registerRoutes(app);
+    try {
+      inventoryService.updateLowStockAlertCache();
+    } catch (_) {}
+
+    const { createRiderApi } = require('./rider-api');
+    const riderApi = createRiderApi({ run, all, get, allParams, getParams }, pushService, inventoryService);
+    riderApi.registerRoutes(app);
+    notifyRidersNewOrder = riderApi.notifyRidersNewOrder;
+
+    backfillOrderItemImages();
+
+    const { createTrashService } = require('./trash');
+    trash = createTrashService({ run, all, get, getParams, allParams });
+    trash.startAutoPurge();
+
+    serverReady = true;
+    console.log('  API:     http://0.0.0.0:' + PORT + '/api/menu');
+    console.log('  Admin:   http://0.0.0.0:' + PORT + '/admin');
+    console.log('  DB file: ' + dbPath);
+    console.log('');
   } catch (err) {
-    console.error('Database init failed:', err);
-    process.exit(1);
+    console.error('Startup failed (server stays up for /health):', err);
   }
-
-  const { registerV2Routes } = require('./api-v2');
-  registerV2Routes(app, { run, all, get, allParams, getParams }, uploadPayment);
-
-  const { createPushService } = require('./push-service');
-  pushService = createPushService({ run, all, getParams, allParams });
-
-  const { createNotificationCampaigns } = require('./notification-campaigns');
-  const notificationCampaigns = createNotificationCampaigns({ run, all, getParams, pushService });
-  notificationCampaigns.registerRoutes(app);
-  notificationCampaigns.startScheduler();
-
-  const { createInventoryService } = require('./inventory');
-  inventoryService = createInventoryService({ run, all, get, getParams, allParams });
-  inventoryService.registerRoutes(app);
-  try {
-    inventoryService.updateLowStockAlertCache();
-  } catch (_) {}
-
-  const { createRiderApi } = require('./rider-api');
-  const riderApi = createRiderApi({ run, all, get, allParams, getParams }, pushService, inventoryService);
-  riderApi.registerRoutes(app);
-  notifyRidersNewOrder = riderApi.notifyRidersNewOrder;
-
-  backfillOrderItemImages();
-
-  const { createTrashService } = require('./trash');
-  trash = createTrashService({ run, all, get, getParams, allParams });
-  trash.startAutoPurge();
-
-  serverReady = true;
-  console.log('  API:     http://0.0.0.0:' + PORT + '/api/menu');
-  console.log('  Admin:   http://0.0.0.0:' + PORT + '/admin');
-  console.log('  DB file: ' + dbPath);
-  console.log('');
 }
 
 start().catch((err) => {
