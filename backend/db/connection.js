@@ -80,9 +80,13 @@ async function init() {
   const hasMenu = get("SELECT name FROM sqlite_master WHERE type='table' AND name='menu_items'");
   if (!hasMenu) {
     runSchema();
-    runSeed();
   }
   try {
+    const usersExists = get("SELECT name FROM sqlite_master WHERE type='table' AND name='users'");
+    if (usersExists) {
+      const userCols = all('PRAGMA table_info(users)').map((r) => r.name);
+      if (!userCols.includes('role')) run("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'customer'");
+    }
     const ordersExists = get("SELECT name FROM sqlite_master WHERE type='table' AND name='orders'");
     if (ordersExists) {
       const cols = all('PRAGMA table_info(orders)').map((r) => r.name);
@@ -185,6 +189,9 @@ async function init() {
       console.warn('v2 migrations:', e.message);
     }
   } catch (e) {}
+  if (!hasMenu) {
+    runSeed();
+  }
   return { db, run, all, get, allParams, getParams, save, execMulti };
 }
 
@@ -196,6 +203,7 @@ function runSchema() {
       name TEXT NOT NULL,
       phone TEXT,
       password_hash TEXT,
+      role TEXT DEFAULT 'customer',
       created_at TEXT DEFAULT (datetime('now'))
     );
     CREATE TABLE IF NOT EXISTS admin_users (
