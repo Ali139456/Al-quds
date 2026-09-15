@@ -1713,6 +1713,19 @@ async function start() {
     allParams = api.allParams;
     save = api.save;
 
+    const shouldSyncMenu =
+      process.env.RESEED_MENU_ON_START === '1' ||
+      (process.env.NODE_ENV === 'production' && process.env.RESEED_MENU_ON_START !== '0');
+    if (shouldSyncMenu) {
+      try {
+        const { syncMenuFromSeed } = require('./db/sync-menu-from-seed');
+        const count = syncMenuFromSeed({ run, save });
+        console.log('[al-quds] Menu synced from seed (' + count + ' items)');
+      } catch (err) {
+        console.error('[al-quds] Menu sync failed:', err.message);
+      }
+    }
+
     const { registerV2Routes } = require('./api-v2');
     registerV2Routes(app, { run, all, get, allParams, getParams }, uploadPayment);
 

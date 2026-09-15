@@ -1,7 +1,7 @@
 export type PaymentMethod = 'cod' | 'digital';
 
 export const PAYMENT_ACCOUNT = {
-  number: '03175858934',
+  number: '03125757800',
   name: 'Muhammad Ali Shibli',
   label: 'Easypaisa / JazzCash',
 } as const;

@@ -21,7 +21,7 @@ export function resolveImageUrl(image?: string | null, opts?: ImageUrlOpts): str
     }
     return image;
   }
-  const base = (process.env.NEXT_PUBLIC_API_URL || 'https://al-quds-app-production.up.railway.app').replace(/\/$/, '');
+  const base = (process.env.NEXT_PUBLIC_API_URL || 'https://al-quds-app-production-e58d.up.railway.app').replace(/\/$/, '');
   const path = image.startsWith('/') ? image : `/${image}`;
   const url = `${base}${path}`;
   if (opts?.w && path.includes('/uploads/')) {
@@ -69,7 +69,7 @@ export function getAreaByName(name: string) {
 }
 
 export const PAYMENT_ACCOUNT = {
-  number: '03175858934',
+  number: '03125757800',
   name: 'Muhammad Ali Shibli',
   label: 'Easypaisa / JazzCash',
 };

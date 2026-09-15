@@ -14,8 +14,8 @@ const DEFAULTS: AppSettings = {
   referralBonus: 100,
   proMonthlyFee: 299,
   partialAdvancePercent: 50,
-  supportWhatsapp: '03175858934',
-  supportPhone: '03175858934',
+  supportWhatsapp: '03125757800',
+  supportPhone: '03125757800',
   deliveryZones: [],
   promotions: [],
 };

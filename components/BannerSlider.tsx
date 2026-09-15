@@ -64,39 +64,13 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
         {banners.map((b) => {
           const imageUri = resolveFoodImageUri(b.image, IMAGE_WIDTH.banner);
           return (
-            <Pressable
+            <BannerSlide
               key={b.id}
-              style={[styles.banner, { width: bannerWidth }]}
-              onPress={() => b.link && router.push(b.link as any)}
-            >
-              {imageUri ? (
-                <>
-                  <Image source={{ uri: imageUri }} style={styles.bannerImage} contentFit="cover" cachePolicy="memory-disk" />
-                  <LinearGradient
-                    colors={['transparent', 'rgba(0,0,0,0.75)']}
-                    style={styles.imageOverlay}
-                  >
-                    <Text style={styles.bannerTitle}>{b.title}</Text>
-                    {b.subtitle ? <Text style={styles.bannerSubtitle}>{b.subtitle}</Text> : null}
-                  </LinearGradient>
-                </>
-              ) : (
-                <LinearGradient
-                  colors={[gradients.burgers[0], gradients.pasta[1]]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.gradientBanner}
-                >
-                  <View style={styles.bannerDecor} />
-                  <Text style={styles.bannerEmoji}>{b.image || '🍔'}</Text>
-                  <Text style={styles.bannerTitle}>{b.title}</Text>
-                  {b.subtitle ? <Text style={styles.bannerSubtitle}>{b.subtitle}</Text> : null}
-                  <View style={styles.orderBadge}>
-                    <Text style={styles.orderBadgeText}>Order now →</Text>
-                  </View>
-                </LinearGradient>
-              )}
-            </Pressable>
+              banner={b}
+              bannerWidth={bannerWidth}
+              imageUri={imageUri}
+              gradients={gradients}
+            />
           );
         })}
       </ScrollView>
@@ -115,6 +89,62 @@ export default function BannerSlider({ banners }: BannerSliderProps) {
         </View>
       )}
     </View>
+  );
+}
+
+function BannerSlide({
+  banner: b,
+  bannerWidth,
+  imageUri,
+  gradients,
+}: {
+  banner: Banner;
+  bannerWidth: number;
+  imageUri: string | null;
+  gradients: typeof CategoryGradients.light;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showPhoto = imageUri && !imageFailed;
+
+  return (
+    <Pressable
+      style={[styles.banner, { width: bannerWidth }]}
+      onPress={() => b.link && router.push(b.link as any)}
+    >
+      {showPhoto ? (
+        <>
+          <Image
+            source={{ uri: imageUri }}
+            style={styles.bannerImage}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            onError={() => setImageFailed(true)}
+          />
+          <LinearGradient
+            colors={['transparent', 'rgba(0,0,0,0.75)']}
+            style={styles.imageOverlay}
+          >
+            <Text style={styles.bannerTitle}>{b.title}</Text>
+            {b.subtitle ? <Text style={styles.bannerSubtitle}>{b.subtitle}</Text> : null}
+          </LinearGradient>
+        </>
+      ) : (
+        <LinearGradient
+          colors={[gradients.burgers[0], gradients.pasta[1]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.gradientBanner}
+        >
+          <View style={styles.bannerDecor} />
+          <Text style={styles.bannerEmoji}>{b.image || '🍔'}</Text>
+          <Text style={styles.bannerTitle}>{b.title}</Text>
+          {b.subtitle ? <Text style={styles.bannerSubtitle}>{b.subtitle}</Text> : null}
+          <View style={styles.orderBadge}>
+            <Text style={styles.orderBadgeText}>Order now →</Text>
+          </View>
+        </LinearGradient>
+      )}
+    </Pressable>
   );
 }
 

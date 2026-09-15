@@ -36,8 +36,8 @@ function registerV2Routes(app, db, uploadPayment) {
         referralBonus: Number(s.referral_bonus) || 100,
         proMonthlyFee: Number(s.pro_monthly_fee) || 299,
         partialAdvancePercent: Number(s.partial_advance_percent) || 50,
-        supportWhatsapp: s.support_whatsapp || '03175858934',
-        supportPhone: s.support_phone || '03175858934',
+        supportWhatsapp: s.support_whatsapp || '03125757800',
+        supportPhone: s.support_phone || '03125757800',
         deliveryZones: zones.map((z) => ({
           id: z.id,
           name: z.name,

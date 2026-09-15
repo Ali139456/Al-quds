@@ -1,5 +1,5 @@
 export const API_BASE_URL =
-  (process.env.NEXT_PUBLIC_API_URL || 'https://al-quds-app-production.up.railway.app').replace(/\/$/, '');
+  (process.env.NEXT_PUBLIC_API_URL || 'https://al-quds-app-production-e58d.up.railway.app').replace(/\/$/, '');
 
 export const BRAND_NAME = 'Al-Quds';
 export const BRAND_GOLD = '#D1AB66';

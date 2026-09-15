@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { View, StyleSheet, Pressable, Platform } from 'react-native';
+import { View, StyleSheet, Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Text } from '@/components/Themed';
@@ -28,11 +29,15 @@ export default function RiderScreenHeader({
 }: Props) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? 'dark'];
+  const insets = useSafeAreaInsets();
 
   return (
     <LinearGradient
       colors={[colors.headerGradientStart, colors.headerGradientEnd]}
-      style={[styles.wrap, { borderBottomColor: colors.border }]}
+      style={[
+        styles.wrap,
+        { borderBottomColor: colors.border, paddingTop: insets.top + Spacing.sm },
+      ]}
     >
       <View style={styles.topRow}>
         {showBack ? (
@@ -92,7 +97,6 @@ export default function RiderScreenHeader({
 
 const styles = StyleSheet.create({
   wrap: {
-    paddingTop: Platform.OS === 'web' ? Spacing.lg : Spacing.xl,
     paddingBottom: Spacing.md,
     paddingHorizontal: Spacing.lg,
     borderBottomWidth: 1,
@@ -109,7 +113,7 @@ const styles = StyleSheet.create({
   titleBlock: { flex: 1, minWidth: 0 },
   title: { ...Typography.h2 },
   subtitle: { ...Typography.bodySm, marginTop: 2 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, flexShrink: 0 },
   onlinePill: {
     flexDirection: 'row',
     alignItems: 'center',

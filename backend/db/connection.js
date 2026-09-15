@@ -287,7 +287,7 @@ function seedBannersIfEmpty() {
   const defaults = [
     {
       title: 'Al-Quds',
-      subtitle: 'Fried · Burgers · Arabian · Chinese · Pasta',
+      subtitle: 'Fried · Burgers · Arabian · Pasta',
       image: '/uploads/banners/banner-1771555229531.jpg',
       link: '',
       sortOrder: 0,

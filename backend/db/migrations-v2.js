@@ -65,8 +65,8 @@ function runMigrationsV2({ run, all, get, execMulti }) {
       pro_monthly_fee: '299',
       pro_free_delivery: '1',
       partial_advance_percent: '50',
-      support_whatsapp: '03175858934',
-      support_phone: '03175858934',
+      support_whatsapp: '03125757800',
+      support_phone: '03125757800',
       store_open: '1',
     };
     for (const [k, v] of Object.entries(defaults)) {
@@ -279,12 +279,12 @@ function runMigrationsV2({ run, all, get, execMulti }) {
   const defaultCategories = [
     ['burgers', 'Burgers', '🍔', '/uploads/menu/categories/burgers.jpg', 1],
     ['arabian', 'Arabian', '🥙', '/uploads/menu/categories/arabian.jpg', 2],
-    ['chinese', 'Chinese', '🍜', '/uploads/menu/categories/chinese.jpg', 3],
-    ['fried', 'Fried', '🍗', '/uploads/menu/categories/fried.jpg', 4],
-    ['pasta', 'Pasta', '🍝', '/uploads/menu/categories/pasta.jpg', 5],
-    ['fries', 'Fries', '🍟', '/uploads/menu/categories/fries.jpg', 6],
-    ['drinks', 'Drinks', '🥤', '/uploads/menu/categories/drinks.jpg', 7],
+    ['fried', 'Fried', '🍗', '/uploads/menu/categories/fried.jpg', 3],
+    ['pasta', 'Pasta', '🍝', '/uploads/menu/categories/pasta.jpg', 4],
+    ['fries', 'Fries', '🍟', '/uploads/menu/categories/fries.jpg', 5],
+    ['drinks', 'Drinks', '🥤', '/uploads/menu/categories/drinks.jpg', 6],
   ];
+  run("UPDATE menu_categories SET active = 0 WHERE id = 'chinese'");
   for (const [id, name, icon, image, sort] of defaultCategories) {
     run(
       'INSERT OR IGNORE INTO menu_categories (id, name, icon, image, sort_order, active) VALUES (?, ?, ?, ?, ?, 1)',

@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
 /** Production backend — used when env is missing in standalone APK builds. */
-const PRODUCTION_API_URL = 'https://al-quds-app-production.up.railway.app';
+const PRODUCTION_API_URL = 'https://al-quds-app-production-e58d.up.railway.app';
 
 /**
  * Backend API base URL. When set, orders, users, and menu sync to the backend.
@@ -37,7 +37,10 @@ function resolveApiBaseUrl(): string {
 
   // Standalone APK/AAB: env is often missing — use production URL, not localhost.
   if (isLocal && !__DEV__) {
-    return PRODUCTION_API_URL;
+    const production =
+      (typeof extraUrl === 'string' && extraUrl.startsWith('http') ? extraUrl : null) ||
+      PRODUCTION_API_URL;
+    return production.replace(/\/$/, '');
   }
 
   if (!baseUrl) baseUrl = 'http://localhost:4000';

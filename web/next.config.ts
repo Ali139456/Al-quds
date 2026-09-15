@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://al-quds-app-production.up.railway.app';
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://al-quds-app-production-e58d.up.railway.app';
 const apiHost = new URL(apiUrl).hostname;
 
 const nextConfig: NextConfig = {

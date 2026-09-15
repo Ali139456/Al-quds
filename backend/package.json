@@ -7,7 +7,8 @@
   },
   "scripts": {
     "start": "node server.js",
-    "init-db": "node db/init.js"
+    "init-db": "node db/init.js",
+    "reseed-menu": "node scripts/reseed-menu.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
